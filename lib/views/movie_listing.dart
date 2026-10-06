@@ -64,6 +64,8 @@ Widget _buildBody() {
         //Dropdown for ticket quantity selection  
         DropdownMenu<int>(
           initialSelection: _selectedTickets,
+          enableFilter: false,
+          enableSearch: false,
           onSelected: (int? value) {
             if (value != null) {
               setState(() {
