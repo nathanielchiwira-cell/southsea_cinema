@@ -1,7 +1,8 @@
-import 'package:flutter/material.dart';
 import 'package:southsea_cinema/constants.dart';
+import 'package:flutter/material.dart';
 import 'package:southsea_cinema/views/home_view.dart';
-import 'package:southsea_cinema/views/movie_listing.dart';
+import 'package:southsea_cinema/views/basket_view.dart';
+import 'package:southsea_cinema/views/settings_view.dart';
 
 void main() {
   runApp(const SouthseaCinemaApp());
@@ -16,6 +17,12 @@ class SouthseaCinemaApp extends StatelessWidget {
       title: appTitle,
       debugShowCheckedModeBanner: false,
       theme: ThemeData.dark().copyWith(
+        appBarTheme: const AppBarTheme(
+          backgroundColor: cinemaSurface,
+          iconTheme: IconThemeData(color: cinemaBrand),
+          titleTextStyle: cinemaHeaderStyle,
+          elevation: 0,
+        ),
         scaffoldBackgroundColor: cinemaBackground,
         colorScheme: ColorScheme.fromSeed(
           seedColor: cinemaBrand,
@@ -24,9 +31,16 @@ class SouthseaCinemaApp extends StatelessWidget {
         ),
       ),
       initialRoute: '/',
-      routes: {
-        '/': (context) => const HomeView(),
-        '/listing': (context) => const MovieListing(),
+      routes: <String, WidgetBuilder>{
+        '/': (BuildContext context) {
+          return const HomeView();
+        },
+        '/basket': (BuildContext context) {
+          return const BasketView();
+        },
+        '/settings': (BuildContext context) {
+          return const SettingsView();
+        },
       },
     );
   }
