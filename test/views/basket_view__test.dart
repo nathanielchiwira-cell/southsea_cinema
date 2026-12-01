@@ -25,8 +25,7 @@ void main() {
     basket.clear();
     sqfliteFfiInit();
 
-    final Database database =
-        await databaseFactoryFfiNoIsolate.openDatabase(
+    final Database database = await databaseFactoryFfiNoIsolate.openDatabase(
       inMemoryDatabasePath,
       options: OpenDatabaseOptions(
         version: 1,
@@ -107,8 +106,7 @@ void main() {
       });
       await tester.pumpAndSettle();
 
-      final List<Booking>? bookings =
-          await tester.runAsync(() async {
+      final List<Booking>? bookings = await tester.runAsync(() async {
         return await CinemaDatabase.instance.getAllBookings();
       });
 
@@ -143,8 +141,7 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        final Database database =
-            await CinemaDatabase.instance.database;
+        final Database database = await CinemaDatabase.instance.database;
         await database.execute('DROP TABLE bookings');
       });
       await tester.pump();
@@ -204,12 +201,9 @@ void main() {
       expect(find.text('£20.00'), findsOneWidget);
       expect(find.text('02/01/2026 11:00'), findsOneWidget);
 
-      final double newestY =
-          tester.getTopLeft(find.text('Booking #1002')).dy;
-      final double oldestY =
-          tester.getTopLeft(find.text('Booking #1001')).dy;
-      final double headingY =
-          tester.getTopLeft(find.text('Past bookings')).dy;
+      final double newestY = tester.getTopLeft(find.text('Booking #1002')).dy;
+      final double oldestY = tester.getTopLeft(find.text('Booking #1001')).dy;
+      final double headingY = tester.getTopLeft(find.text('Past bookings')).dy;
 
       expect(newestY, lessThan(oldestY));
       expect(headingY, lessThan(newestY));

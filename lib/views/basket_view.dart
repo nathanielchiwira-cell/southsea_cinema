@@ -160,8 +160,7 @@ class _BasketViewState extends State<BasketView> {
 
     return Column(
       children: [
-        for (final Booking booking in _bookings)
-          _buildBookingCard(booking),
+        for (final Booking booking in _bookings) _buildBookingCard(booking),
       ],
     );
   }
