@@ -46,11 +46,16 @@ class _SouthseaCinemaAppState extends State<SouthseaCinemaApp> {
   }
 
   Future<void> _updateThemeMode(ThemeMode themeMode) async {
+    await _settingsRepository.saveThemeMode(themeMode);
+
+    if (!mounted) {
+      return;
+    }
+
     _themeModeWasUpdated = true;
     setState(() {
       _themeMode = themeMode;
     });
-    await _settingsRepository.saveThemeMode(themeMode);
   }
 
   @override
