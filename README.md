@@ -82,6 +82,14 @@ flutter test
 
 The tests cover movie data, basket and booking behavior, theme persistence, and widgets. Database tests use an in-memory SQLite database through `sqflite_common_ffi`; theme preference tests use an in-memory preferences store.
 
+### Latest testing results
+
+Starting line coverage was 91.9%. The final measured line coverage was 93.9% (370/394 lines). All 38 tests passed, and `dart analyze` reported no issues.
+
+Temporary defects were used to check that tests detect regressions: a basket-total calculation defect caused a unit test to fail, and a change to the movie-loading error message caused a widget test to fail. Both defects were restored, and the tests passed afterwards.
+
+Coverage gaps remain for database cold-start behavior and some navigation paths.
+
 You can also format and analyze the Dart source with:
 
 ```bash
