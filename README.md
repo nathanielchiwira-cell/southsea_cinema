@@ -1,115 +1,116 @@
-# Southsea Cinema - Flutter Coursework
+# Southsea Cinema
 
-This repository contains the coursework starter project for students enrolled in the **Programming Applications and Programming Languages (M30235)** and **User Experience Design and Implementation (M32605)** modules at the University of Portsmouth.
-
-## Overview
-
-Your task is to recreate a mobile-friendly version of the Southsea Cinema website using Flutter. You must begin by forking this starter repository, then build your own version of the app step by step as you work through the weekly worksheets.
+Southsea Cinema is a Flutter app for browsing a small film catalogue, selecting tickets, and saving bookings locally. It was developed for the University of Portsmouth **Programming Applications and Programming Languages (M30235)** and **User Experience Design and Implementation (M32605)** coursework.
 
 Reference website: [Southsea Cinema](https://southseacinema.savoysystems.co.uk/SouthseaCinema.dll/)
 
-The starter app is deliberately minimal. It contains only a basic theme, an empty home page, a small drawer, and a default widget test. You are expected to add screens, widgets, data models, tests, persistence, and cloud services during the coursework.
+## Features
 
-## Getting Started
+- Browse the movie catalogue, including poster, synopsis, age rating, screening time, and ticket price.
+- Select tickets for a movie and add them to an in-memory basket.
+- Review basket totals and remove individual basket entries.
+- Check out to save a booking and view booking history.
+- Switch between light and dark themes. The app defaults to dark mode and saves the selected theme preference on the device.
+
+## Platform
+
+The run instructions below are for an Android emulator or Android device. The app uses the `sqflite` plugin for its local booking database.
+
+## Getting started
 
 ### Prerequisites
 
-You need:
+- [Flutter](https://docs.flutter.dev/get-started/install) with the Android toolchain configured.
+- An Android emulator or a physical Android device.
+- Git.
 
-- A GitHub account
-- A way to edit and run Flutter projects
-- Git installed and connected to your GitHub account
+For help setting up Flutter, see the [development environment instructions in Worksheet 1](https://manighahrmani.github.io/sandwich_shop/worksheet-1.html#set-up-your-development-environment). Run `flutter doctor -v` to check your local toolchain.
 
-Follow the [development environment instructions in Worksheet 1](https://manighahrmani.github.io/sandwich_shop/worksheet-1.html#set-up-your-development-environment). You can use your own device or access the university machines remotely.
+### Fork and clone
 
-### Fork the Repository
-
-Open this repository on GitHub and click **Fork**, as shown below:
-
-[https://github.com/manighahrmani/southsea_cinema/fork](https://github.com/manighahrmani/southsea_cinema/fork)
-
-![Clicking the Fork button on GitHub](images/step1_fork_button.png)
-
-On the "Create a new fork" page, leave the default options as they are (do not change the repository name) and click **Create fork**:
-
-![Creating a new fork on GitHub](images/step1_create_fork.png)
-
-Your fork should be called `southsea_cinema` and should have a URL like this:
-
-```text
-https://github.com/YOUR-USERNAME/southsea_cinema
-```
-
-### Clone Your Forked Repository
-
-On your forked repository page, click the green **Code** button and copy the HTTPS URL, as shown below:
-
-![Copying the clone URL from GitHub](images/step2_clone_repository.png)
-
-If you are using VS Code, open the Source Control panel and click **Clone Repository** (or open the Command Palette with `Ctrl+Shift+P` / `Cmd+Shift+P` and choose "Git: Clone"), then paste the URL you copied:
-
-![Cloning your fork in VS Code](images/step2_open_in_vscode.png)
-
-Alternatively, if you are using a terminal, run:
+Fork [the Southsea Cinema coursework repository](https://github.com/manighahrmani/southsea_cinema), then clone your fork:
 
 ```bash
 git clone https://github.com/YOUR-USERNAME/southsea_cinema.git
 cd southsea_cinema
 ```
 
-Replace `YOUR-USERNAME` with your GitHub username.
+Replace `YOUR-USERNAME` with your GitHub username. You can also use VS Code's **Git: Clone** command and enter your fork's URL.
 
-### Install Dependencies
+### Install dependencies
 
-When you open the project, VS Code may show a popup asking if you want to fetch missing packages. If you see it, click **Run 'pub get'**, as shown below:
-
-![VS Code prompting to run pub get](images/step3_flutter_pub_get_better.png)
-
-If you do not see this popup, open a terminal and run the command manually:
+From the project directory, run:
 
 ```bash
 flutter pub get
 ```
 
-This downloads the Flutter packages needed by the starter app.
+### Run on Android
 
-![Running flutter pub get in the terminal](images/step3_flutter_pub_get.png)
-
-### Run the Application
-
-This coursework targets Flutter Web. Use Chrome or Edge.
+Start an Android emulator or connect a device with USB debugging enabled. List available devices and run the app on your Android device:
 
 ```bash
-flutter run -d chrome
+flutter devices
+flutter run -d DEVICE_ID
 ```
 
-or:
+Replace `DEVICE_ID` with the Android device ID shown by `flutter devices`. If Android is the only connected device, `flutter run` selects it automatically.
+
+## Movie data and poster assets
+
+The home screen loads movie records from `assets/data/movies.json`. Each record contains an `id`, `title`, `synopsis`, `ageRating`, `screeningTime`, `ticketPrice`, and `imagePath`. The current JSON file contains two movie records.
+
+Poster files are stored under `assets/images/`. Both asset directories are declared in `pubspec.yaml`; update that file if you add another asset directory.
+
+## Local data
+
+### Basket and bookings
+
+The basket is held in memory and is cleared when the app process ends. Checkout saves a booking to the local SQLite database managed by `sqflite`. A booking records its number, summary, total, and date. The booking history is ordered by booking number, highest first. A new database is initialized with three example bookings.
+
+### Theme preference
+
+The settings screen's light/dark switch saves the choice on the device using `shared_preferences` and `SharedPreferencesAsync`. If no valid preference has been saved, the app uses dark mode.
+
+## Tests
+
+Run the unit and widget tests with:
 
 ```bash
-flutter run -d edge
+flutter test
 ```
 
-The app should open in your browser and show the Southsea Cinema starter home page, as shown below:
+The tests cover movie data, basket and booking behavior, theme persistence, and widgets. Database tests use an in-memory SQLite database through `sqflite_common_ffi`; theme preference tests use an in-memory preferences store.
 
-![Starter app running in Chrome](images/step4_run_app.png)
+You can also format and analyze the Dart source with:
 
-### Use Mobile View
+```bash
+dart format lib test
+dart analyze
+```
 
-The coursework should be designed mobile-first.
+## Project structure
 
-To view it in mobile view in Chrome or Edge, open developer tools (right-click the page and choose **Inspect**, or press F12), then click the **Toggle device toolbar** button:
+```text
+southsea_cinema/
+├── assets/
+│   ├── data/movies.json       # Movie catalogue
+│   └── images/                # Movie posters
+├── lib/
+│   ├── database/              # SQLite booking history
+│   ├── models/                # Movie, basket, and booking models
+│   ├── repositories/          # Movie, basket, and settings data access
+│   ├── views/                 # Home, movie listing, basket, and settings
+│   ├── widgets/               # Reusable UI components
+│   ├── constants.dart         # Shared colors, text styles, and app title
+│   └── main.dart              # App themes and route setup
+├── test/                      # Unit and widget tests
+└── pubspec.yaml               # Dependencies and asset declarations
+```
 
-![Toggle device toolbar button in Chrome DevTools](images/step5_open_devtools.png)
+## Coursework and assessment
 
-Finally, choose a phone-sized device preset from the dropdown menu:
-
-![Selecting a phone-sized device preset](images/step5_mobile_view.png)
-
-## Marking Criteria
-
-This repository is the starting point for your Southsea Cinema coursework, which is Item 1 of your module and worth 50% of the overall module mark. Item 1 is assessed as a portfolio of five live in-person demos during your timetabled practical session. You build the app progressively by completing the exercises at the end of the weekly worksheets.
-
-Every two worksheets prepare you for one demo (for example, Worksheets 1 and 2 prepare you for Demo 1). Only your best four demo marks count towards Item 1, with each counted demo worth 25% of Item 1 (12.5% of the overall module mark). Each demo is marked on functionality (9%), code quality (8%), and your understanding through two questions about your own code (8%).
+This coursework is Item 1 of the module and is worth 50% of the overall module mark. Item 1 is assessed as a portfolio of five live in-person demos during timetabled practical sessions. Every two worksheets prepare you for one demo (for example, Worksheets 1 and 2 prepare you for Demo 1). Only your best four demo marks count towards Item 1, with each counted demo worth 25% of Item 1 (12.5% of the overall module mark). Each demo is marked on functionality (9%), code quality (8%), and your understanding through two questions about your own code (8%).
 
 Assessment takes place across five two-week demo windows (Weeks 1 and 2, Weeks 3 and 4, Weeks 5 and 6, Weeks 7 and 8, and Weeks 9 and 10). Three rules apply:
 
@@ -117,57 +118,28 @@ Assessment takes place across five two-week demo windows (Weeks 1 and 2, Weeks 3
 - Demos must be completed in order. You cannot skip ahead to a later demo if you have missed an earlier one, because each stage builds on the previous codebase.
 - Missing one demo window carries no mark penalty because only your best four demo marks count. Missing two or more windows reduces the number of demos you can complete.
 
-For the full mark breakdown, the missed-demo rules, and how Extenuating Circumstances affect Item 1, read the [Assessment Guide](https://portdotacdotuk-my.sharepoint.com/:w:/g/personal/mani_ghahremani_port_ac_uk/IQC9nZoNwb2jT40MnFQPZWVvAVdTK2PGBmZ8jPff30RRyPc). The full demo dates and requirements are listed on the [Flutter Course homepage](https://manighahrmani.github.io/sandwich_shop/).
+For the full mark breakdown, the missed-demo rules, and how Extenuating Circumstances affect Item 1, read the [Assessment Guide](https://portdotacdotuk-my.sharepoint.com/:w:/g/personal/mani_ghahremani_port_ac_uk/IQC9nZoNwb2jT40MnFQPZWVvAVdTK2PGBmZ8jPff30RRyPc). Demo dates and requirements are listed on the [Flutter Course homepage](https://manighahrmani.github.io/sandwich_shop/).
 
 ## Extenuating circumstances
 
 If external events affect your study for more than one to two weeks (such as physical or mental illness, family issues, problems with accommodation, or laptop breakdown), submit an [Extenuating Circumstances Form (ECF)](https://myport.port.ac.uk/my-course/exams/extenuating-circumstances#apply) with supporting evidence as soon as you can.
 
-⚠️ Once your ECF is approved, you must email me ([mani.ghahremani@port.ac.uk](mailto:mani.ghahremani@port.ac.uk)).
+Once your ECF is approved, email [Mani Ghahremani](mailto:mani.ghahremani@port.ac.uk). Please still attend practical sessions and complete as many demos as possible during term time. ECFs apply to the whole of Item 1 (the entire Flutter Coursework, 50% of the module) rather than individual demos. See the [Assessment Guide](https://portdotacdotuk-my.sharepoint.com/:w:/g/personal/mani_ghahremani_port_ac_uk/IQC9nZoNwb2jT40MnFQPZWVvAVdTK2PGBmZ8jPff30RRyPc) for the full ECF rules.
 
-Please still attend practical sessions and complete as many demos as possible during term time. ECFs apply to the whole of Item 1 (the entire Flutter Coursework, 50% of the module) rather than individual demos.
+## Submission and demonstrations
 
-For the full ECF rules, see the [Assessment Guide](https://portdotacdotuk-my.sharepoint.com/:w:/g/personal/mani_ghahremani_port_ac_uk/IQC9nZoNwb2jT40MnFQPZWVvAVdTK2PGBmZ8jPff30RRyPc).
+Submit the link to your public forked repository on Moodle before the first demo. You are not submitting a zip file or a copy of the source code. Test that your repository is public by opening its URL in a private/incognito browser window.
 
-## Submission
-
-You will submit the link to your public forked repository on Moodle before the first demo. You are not submitting a zip file or a copy of the source code.
-
-Make sure your repository is public. Test this by opening your repository link in a private/incognito browser window.
-
-## Demonstration
-
-During each demo, you must be able to run your app and answer questions about your code.
-
-Before attending a demo, check that the app runs from a clean clone:
+Before a demo, check that the app runs from your clone:
 
 ```bash
 flutter pub get
-flutter run -d chrome
+flutter devices
+flutter run -d DEVICE_ID
 ```
 
-## Project Structure
+Replace `DEVICE_ID` with the ID of the Android device you are using. If it is the only connected device, `flutter run` selects it automatically.
 
-The starter repository is intentionally small:
+## Help with coursework
 
-```text
-southsea_cinema/
-├── lib/
-│   ├── constants.dart          # Shared colours, text styles, and app title
-│   ├── main.dart               # Main app and route setup
-│   ├── views/
-│   │   ├── home_view.dart      # Starter home page
-│   │   └── movie_listing.dart  # Empty movie listing page
-│   └── widgets/
-│       └── nav_drawer.dart     # Minimal starter drawer
-├── test/
-│   └── widget_test.dart        # Basic widget test
-├── pubspec.yaml                # Project dependencies
-└── README.md                   # This file
-```
-
-You will add more files and folders as the coursework develops.
-
-## Help with Coursework
-
-If you have questions or encounter issues while working on this coursework, use the [Discord guide](https://portdotacdotuk-my.sharepoint.com/:p:/g/personal/mani_ghahremani_port_ac_uk/IQCMJP6IiR_bQoYUMdXJSRDYAWnajEALZYEXFZyrJkHS1QU) to find the dedicated Discord channel and ask for help. Before posting a new question, check the existing posts to see if your question has already been answered. You can also attend your timetabled practical sessions to get face-to-face support from teaching staff.
+If you have questions or encounter issues, use the [Discord guide](https://portdotacdotuk-my.sharepoint.com/:p:/g/personal/mani_ghahremani_port_ac_uk/IQCMJP6IiR_bQoYUMdXJSRDYAWnajEALZYEXFZyrJkHS1QU) to find the dedicated Discord channel and ask for help. Before posting, check existing posts to see whether your question has already been answered. You can also attend your timetabled practical sessions for face-to-face support from teaching staff.
