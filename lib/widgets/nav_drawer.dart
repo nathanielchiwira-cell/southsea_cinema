@@ -7,6 +7,8 @@ class NavDrawer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
+    final Color closeIconColor =
+        theme.appBarTheme.iconTheme?.color ?? theme.colorScheme.onSurface;
 
     return Drawer(
       backgroundColor: theme.scaffoldBackgroundColor,
@@ -29,7 +31,7 @@ class NavDrawer extends StatelessWidget {
                     ),
                   ),
                   IconButton(
-                    icon: const Icon(Icons.close, color: cinemaBrand),
+                    icon: Icon(Icons.close, color: closeIconColor),
                     onPressed: () {
                       Navigator.pop(context);
                     },

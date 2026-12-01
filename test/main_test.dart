@@ -32,6 +32,86 @@ Future<void> openSettingsView(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+void expectReadableContrast(Color foreground, Color background, double ratio) {
+  final double foregroundLuminance = foreground.computeLuminance();
+  final double backgroundLuminance = background.computeLuminance();
+  final double lighter = foregroundLuminance > backgroundLuminance
+      ? foregroundLuminance
+      : backgroundLuminance;
+  final double darker = foregroundLuminance > backgroundLuminance
+      ? backgroundLuminance
+      : foregroundLuminance;
+
+  expect((lighter + 0.05) / (darker + 0.05), greaterThanOrEqualTo(ratio));
+}
+
+Future<void> expectReadableThemeColors(WidgetTester tester) async {
+  final ThemeData theme = Theme.of(tester.element(find.byType(HomeView)));
+  final ColorScheme colorScheme = theme.colorScheme;
+
+  expect(theme.appBarTheme.backgroundColor, colorScheme.surface);
+  expect(
+    theme.appBarTheme.iconTheme?.color,
+    theme.brightness == Brightness.dark ? cinemaBrand : cinemaFontDark,
+  );
+  expect(
+    tester.widget<Card>(find.byType(Card).first).color,
+    colorScheme.surface,
+  );
+
+  final TextStyle appBarTitleStyle = theme.appBarTheme.titleTextStyle!;
+  expectReadableContrast(
+    appBarTitleStyle.color!,
+    theme.appBarTheme.backgroundColor!,
+    4.5,
+  );
+
+  final ElevatedButton button =
+      tester.widget<ElevatedButton>(find.byType(ElevatedButton).first);
+  final ButtonStyle buttonStyle = button.style!;
+  final Color buttonBackground =
+      buttonStyle.backgroundColor!.resolve(const <WidgetState>{})!;
+  final Color buttonForeground =
+      buttonStyle.foregroundColor!.resolve(const <WidgetState>{})!;
+  expect(buttonBackground, colorScheme.primary);
+  expectReadableContrast(buttonForeground, buttonBackground, 4.5);
+
+  await tester.tap(find.byTooltip('Open navigation menu'));
+  await tester.pumpAndSettle();
+
+  final Drawer drawer = tester.widget<Drawer>(find.byType(Drawer));
+  expect(drawer.backgroundColor, theme.scaffoldBackgroundColor);
+  final Finder drawerHeader = find.descendant(
+    of: find.byType(Drawer),
+    matching: find.byWidgetPredicate(
+      (Widget widget) =>
+          widget is Container && widget.color == colorScheme.surface,
+    ),
+  );
+  expect(drawerHeader, findsOneWidget);
+
+  final Icon closeIcon = tester.widget<Icon>(
+    find.descendant(
+      of: find.byType(Drawer),
+      matching: find.byIcon(Icons.close),
+    ),
+  );
+  expect(closeIcon.color, theme.appBarTheme.iconTheme?.color);
+  expectReadableContrast(
+    closeIcon.color!,
+    colorScheme.surface,
+    3,
+  );
+
+  final Color homeLabelColor = DefaultTextStyle.of(
+    tester.element(find.text('Home')),
+  ).style.color!;
+  expectReadableContrast(homeLabelColor, drawer.backgroundColor!, 4.5);
+
+  await tester.tap(find.byIcon(Icons.close));
+  await tester.pumpAndSettle();
+}
+
 void main() {
   late SharedPreferencesAsyncPlatform? originalPlatform;
   late SharedPreferencesAsync preferences;
@@ -81,6 +161,7 @@ void main() {
       find.widgetWithText(ElevatedButton, 'Book Tickets'),
       findsWidgets,
     );
+    await expectReadableThemeColors(tester);
   });
 
   testWidgets('loads the saved theme mode', (WidgetTester tester) async {
@@ -101,6 +182,7 @@ void main() {
       Theme.of(tester.element(find.byType(HomeView))).brightness,
       Brightness.light,
     );
+    await expectReadableThemeColors(tester);
 
     await openSettingsView(tester);
 

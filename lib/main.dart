@@ -95,6 +95,7 @@ ThemeData _buildDarkTheme() {
     ),
     scaffoldBackgroundColor: cinemaBackground,
     colorScheme: ColorScheme.fromSeed(
+      brightness: Brightness.dark,
       seedColor: cinemaBrand,
       primary: cinemaBrand,
       surface: cinemaSurface,
@@ -106,12 +107,13 @@ ThemeData _buildLightTheme() {
   return ThemeData.light().copyWith(
     appBarTheme: AppBarTheme(
       backgroundColor: cinemaSurfaceLight,
-      iconTheme: const IconThemeData(color: cinemaBrand),
+      iconTheme: const IconThemeData(color: cinemaFontDark),
       titleTextStyle: cinemaHeaderStyle.copyWith(color: cinemaFontDark),
       elevation: 0,
     ),
     scaffoldBackgroundColor: cinemaBackgroundLight,
     colorScheme: ColorScheme.fromSeed(
+      brightness: Brightness.light,
       seedColor: cinemaBrand,
       primary: cinemaBrand,
       surface: cinemaSurfaceLight,
