@@ -18,6 +18,16 @@ const Movie testMovie = Movie(
   imagePath: 'assets/images/test.jpg',
 );
 
+const Movie secondTestMovie = Movie(
+  id: 'second-test-movie',
+  title: 'Second Test Movie',
+  synopsis: 'Another film for testing.',
+  ageRating: '12A',
+  screeningTime: 'Saturday 18:00',
+  ticketPrice: 6.0,
+  imagePath: 'assets/images/second-test.jpg',
+);
+
 void main() {
   final BasketRepository basket = BasketRepository.instance;
 
@@ -56,6 +66,24 @@ void main() {
       expect(find.text('Checkout'), findsNothing);
       expect(find.text('Past bookings'), findsOneWidget);
       expect(find.text('No bookings yet'), findsOneWidget);
+    });
+
+    testWidgets('shows an error when booking history fails to load',
+        (WidgetTester tester) async {
+      await tester.runAsync(() async {
+        final Database database = await CinemaDatabase.instance.database;
+        await database.execute('DROP TABLE bookings');
+
+        await tester.pumpWidget(
+          const MaterialApp(home: BasketView()),
+        );
+        await tester.pumpAndSettle();
+      });
+      await tester.pump();
+
+      expect(find.textContaining('Could not load bookings:'), findsOneWidget);
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(find.text('No bookings yet'), findsNothing);
     });
 
     testWidgets('shows tickets and totals then removes a basket line',
@@ -127,6 +155,61 @@ void main() {
       expect(find.text('Booking 1001 saved'), findsOneWidget);
       expect(find.text('Booking #1001'), findsOneWidget);
       expect(find.text('Checkout'), findsNothing);
+    });
+
+    testWidgets('Checkout saves a summary and total for multiple movies',
+        (WidgetTester tester) async {
+      basket.addItem(
+        const BasketItem(movie: testMovie, quantity: 2),
+      );
+      basket.addItem(
+        const BasketItem(movie: secondTestMovie, quantity: 3),
+      );
+
+      await tester.runAsync(() async {
+        await tester.pumpWidget(
+          const MaterialApp(home: BasketView()),
+        );
+        await tester.pumpAndSettle();
+      });
+      await tester.pump();
+
+      expect(find.text('Tickets: 5'), findsOneWidget);
+      expect(find.text('Total: £38.00'), findsOneWidget);
+
+      await tester.ensureVisible(find.text('Checkout'));
+      await tester.runAsync(() async {
+        await tester.tap(find.text('Checkout'));
+        await tester.pumpAndSettle();
+      });
+      await tester.pumpAndSettle();
+
+      final List<Booking>? bookings = await tester.runAsync(() async {
+        return await CinemaDatabase.instance.getAllBookings();
+      });
+
+      expect(bookings, isNotNull);
+      if (bookings != null) {
+        expect(bookings.length, 1);
+        expect(
+          bookings.single.summary,
+          '2 x Test Movie, 3 x Second Test Movie',
+        );
+        expect(bookings.single.total, 38.0);
+        expect(
+          bookings.single.date,
+          matches(RegExp(r'^\d{2}/\d{2}/\d{4} \d{2}:\d{2}$')),
+        );
+      }
+
+      expect(basket.getItems(), isEmpty);
+      expect(basket.getTotalTickets(), 0);
+      expect(basket.getTotal(), 0.0);
+      expect(find.text('Booking 1001 saved'), findsOneWidget);
+      expect(find.text('Booking #1001'), findsOneWidget);
+      expect(
+          find.text('2 x Test Movie, 3 x Second Test Movie'), findsOneWidget);
+      expect(find.text('£38.00'), findsOneWidget);
     });
 
     testWidgets('Checkout keeps tickets when saving fails',
