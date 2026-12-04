@@ -1,153 +1,182 @@
 # Southsea Cinema
 
-Southsea Cinema is a Flutter app for browsing a small film catalogue, selecting tickets, and saving bookings locally. It was developed for the University of Portsmouth **Programming Applications and Programming Languages (M30235)** and **User Experience Design and Implementation (M32605)** coursework.
-
-Reference website: [Southsea Cinema](https://southseacinema.savoysystems.co.uk/SouthseaCinema.dll/)
+A Flutter application for browsing films, selecting tickets and storing bookings locally on an Android device.
 
 ## Features
 
-- Browse the movie catalogue, including poster, synopsis, age rating, screening time, and ticket price.
-- Select tickets for a movie and add them to an in-memory basket.
-- Review basket totals and remove individual basket entries.
-- Check out to save a booking and view booking history.
-- Switch between light and dark themes. The app defaults to dark mode and saves the selected theme preference on the device.
+- Browse films with posters, synopses, age ratings, screening times and ticket prices.
+- Select a ticket quantity and add tickets to a basket.
+- Review ticket quantities and totals, and remove basket entries.
+- Save completed bookings and view booking history.
+- Switch between light and dark themes, with the selected preference saved between sessions.
 
-## Platform
+## Requirements
 
-The run instructions below are for an Android emulator or Android device. The app uses the `sqflite` plugin for its local booking database.
-
-## Getting started
-
-### Prerequisites
-
-- [Flutter](https://docs.flutter.dev/get-started/install) with the Android toolchain configured.
-- An Android emulator or a physical Android device.
+- Flutter SDK with the Android toolchain configured.
+- An Android emulator or physical Android device.
 - Git.
 
-For help setting up Flutter, see the [development environment instructions in Worksheet 1](https://manighahrmani.github.io/sandwich_shop/worksheet-1.html#set-up-your-development-environment). Run `flutter doctor -v` to check your local toolchain.
-
-### Fork and clone
-
-Fork [the Southsea Cinema coursework repository](https://github.com/manighahrmani/southsea_cinema), then clone your fork:
+Check your development environment:
 
 ```bash
-git clone https://github.com/YOUR-USERNAME/southsea_cinema.git
-cd southsea_cinema
+flutter doctor -v
 ```
 
-Replace `YOUR-USERNAME` with your GitHub username. You can also use VS Code's **Git: Clone** command and enter your fork's URL.
+## Installation
 
-### Install dependencies
-
-From the project directory, run:
+Clone this repository using its GitHub URL:
 
 ```bash
+git clone <repository-url>
+cd southsea_cinema
 flutter pub get
 ```
 
-### Run on Android
+Replace `<repository-url>` with this repository's clone URL.
 
-Start an Android emulator or connect a device with USB debugging enabled. List available devices and run the app on your Android device:
+## Running the app
+
+Start an Android emulator or connect an Android device with USB debugging enabled.
+
+List connected devices:
 
 ```bash
 flutter devices
+```
+
+Run the app using the Android device ID:
+
+```bash
 flutter run -d DEVICE_ID
 ```
 
-Replace `DEVICE_ID` with the Android device ID shown by `flutter devices`. If Android is the only connected device, `flutter run` selects it automatically.
+Replace `DEVICE_ID` with the ID reported by `flutter devices`.
 
-## Movie data and poster assets
+For debugging in VS Code, select the Android device and choose **Run → Start Debugging**.
 
-The home screen loads movie records from `assets/data/movies.json`. Each record contains an `id`, `title`, `synopsis`, `ageRating`, `screeningTime`, `ticketPrice`, and `imagePath`. The current JSON file contains two movie records.
+## Project structure
 
-Poster files are stored under `assets/images/`. Both asset directories are declared in `pubspec.yaml`; update that file if you add another asset directory.
+| Location | Responsibility |
+| --- | --- |
+| `assets/data/movies.json` | Bundled movie catalogue |
+| `assets/images/` | Movie posters |
+| `lib/database/` | SQLite database creation and booking operations |
+| `lib/models/` | Movie, basket item and booking models |
+| `lib/repositories/` | Movie, basket and settings data access |
+| `lib/views/` | Home, movie details, basket and settings screens |
+| `lib/widgets/` | Reusable interface components |
+| `lib/constants.dart` | Shared colours, text styles and application title |
+| `lib/main.dart` | Application startup, themes and routes |
+| `test/` | Automated tests |
+| `pubspec.yaml` | Dependencies and asset declarations |
 
-## Local data
+## Data storage
 
-### Basket and bookings
+### Movie catalogue
 
-The basket is held in memory and is cleared when the app process ends. Checkout saves a booking to the local SQLite database managed by `sqflite`. A booking records its number, summary, total, and date. The booking history is ordered by booking number, highest first. A new database is initialized with three example bookings.
+The home screen loads films from `assets/data/movies.json`.
+
+Each movie record contains:
+
+- `id`
+- `title`
+- `synopsis`
+- `ageRating`
+- `screeningTime`
+- `ticketPrice`
+- `imagePath`
+
+To update the catalogue, edit the JSON file and place any required posters in `assets/images/`. Ensure image paths match the asset filenames.
+
+Assets are registered in `pubspec.yaml`. Register any additional asset directories there.
+
+### Basket
+
+`BasketRepository` holds the current basket in memory. It manages basket entries and calculates ticket quantities and totals.
+
+The basket does not persist after the application process ends.
+
+### Bookings
+
+Completed bookings are stored locally in `cinema_data.db` using SQLite through the `sqflite` package.
+
+The `bookings` table contains:
+
+| Column | Type | Purpose |
+| --- | --- | --- |
+| `id` | INTEGER | Automatically generated primary key |
+| `booking_number` | INTEGER | Customer-facing booking reference |
+| `summary` | TEXT | Description of the selected films and quantities |
+| `total` | REAL | Total booking price |
+| `date` | TEXT | Formatted booking date and time |
+
+The `Booking` model provides `toMap()` and `fromMap()` methods for conversion between Dart objects and database rows.
+
+Checkout saves the booking before clearing the basket. If saving fails, the basket is retained and an error message is displayed.
+
+Booking history is ordered by booking number, highest first. A newly created database includes three example bookings.
 
 ### Theme preference
 
-The settings screen's light/dark switch saves the choice on the device using `shared_preferences` and `SharedPreferencesAsync`. If no valid preference has been saved, the app uses dark mode.
+`SettingsRepository` uses `SharedPreferencesAsync` from the `shared_preferences` package to save and load the selected theme.
 
-## Tests
+The application defaults to dark mode when no valid preference is available.
 
-Run the unit and widget tests with:
+## Testing
+
+Run the automated tests:
 
 ```bash
 flutter test
 ```
 
-The tests cover movie data, basket and booking behavior, theme persistence, and widgets. Database tests use an in-memory SQLite database through `sqflite_common_ffi`; theme preference tests use an in-memory preferences store.
+Tests cover:
 
-### Latest testing results
+- Movie models and catalogue loading.
+- Basket calculations and item removal.
+- Booking model conversion and database operations.
+- Checkout success and failure.
+- Booking history and loading errors.
+- Theme preference storage and interface updates.
+- Widget rendering and interactions.
 
-Starting line coverage was 91.9%. The final measured line coverage was 93.9% (370/394 lines). All 38 tests passed, and `dart analyze` reported no issues.
+Database tests use an in-memory SQLite database through `sqflite_common_ffi`. Theme preference tests use an in-memory preferences store.
 
-Temporary defects were used to check that tests detect regressions: a basket-total calculation defect caused a unit test to fail, and a change to the movie-loading error message caused a widget test to fail. Both defects were restored, and the tests passed afterwards.
+### Coverage
 
-Coverage gaps remain for database cold-start behavior and some navigation paths.
+Generate line coverage:
 
-You can also format and analyze the Dart source with:
+```bash
+flutter test --coverage
+```
+
+Coverage results are written to `coverage/lcov.info`.
+
+The last recorded validation results were:
+
+| Check | Result |
+| --- | --- |
+| Automated tests | 38 passed |
+| Line coverage | 93.9% — 370 of 394 executable lines |
+| Static analysis | No issues reported |
+
+Known coverage gaps include database cold-start behaviour and some navigation paths. These figures describe the recorded run and should be updated after further changes.
+
+## Code quality
+
+Format the Dart source and run static analysis:
 
 ```bash
 dart format lib test
-dart analyze
+flutter analyze
 ```
 
-## Project structure
+Run formatting, analysis and relevant tests before submitting changes.
 
-```text
-southsea_cinema/
-├── assets/
-│   ├── data/movies.json       # Movie catalogue
-│   └── images/                # Movie posters
-├── lib/
-│   ├── database/              # SQLite booking history
-│   ├── models/                # Movie, basket, and booking models
-│   ├── repositories/          # Movie, basket, and settings data access
-│   ├── views/                 # Home, movie listing, basket, and settings
-│   ├── widgets/               # Reusable UI components
-│   ├── constants.dart         # Shared colors, text styles, and app title
-│   └── main.dart              # App themes and route setup
-├── test/                      # Unit and widget tests
-└── pubspec.yaml               # Dependencies and asset declarations
-```
+## Limitations
 
-## Coursework and assessment
-
-This coursework is Item 1 of the module and is worth 50% of the overall module mark. Item 1 is assessed as a portfolio of five live in-person demos during timetabled practical sessions. Every two worksheets prepare you for one demo (for example, Worksheets 1 and 2 prepare you for Demo 1). Only your best four demo marks count towards Item 1, with each counted demo worth 25% of Item 1 (12.5% of the overall module mark). Each demo is marked on functionality (9%), code quality (8%), and your understanding through two questions about your own code (8%).
-
-Assessment takes place across five two-week demo windows (Weeks 1 and 2, Weeks 3 and 4, Weeks 5 and 6, Weeks 7 and 8, and Weeks 9 and 10). Three rules apply:
-
-- You can perform at most one demo in any demo window.
-- Demos must be completed in order. You cannot skip ahead to a later demo if you have missed an earlier one, because each stage builds on the previous codebase.
-- Missing one demo window carries no mark penalty because only your best four demo marks count. Missing two or more windows reduces the number of demos you can complete.
-
-For the full mark breakdown, the missed-demo rules, and how Extenuating Circumstances affect Item 1, read the [Assessment Guide](https://portdotacdotuk-my.sharepoint.com/:w:/g/personal/mani_ghahremani_port_ac_uk/IQC9nZoNwb2jT40MnFQPZWVvAVdTK2PGBmZ8jPff30RRyPc). Demo dates and requirements are listed on the [Flutter Course homepage](https://manighahrmani.github.io/sandwich_shop/).
-
-## Extenuating circumstances
-
-If external events affect your study for more than one to two weeks (such as physical or mental illness, family issues, problems with accommodation, or laptop breakdown), submit an [Extenuating Circumstances Form (ECF)](https://myport.port.ac.uk/my-course/exams/extenuating-circumstances#apply) with supporting evidence as soon as you can.
-
-Once your ECF is approved, email [Mani Ghahremani](mailto:mani.ghahremani@port.ac.uk). Please still attend practical sessions and complete as many demos as possible during term time. ECFs apply to the whole of Item 1 (the entire Flutter Coursework, 50% of the module) rather than individual demos. See the [Assessment Guide](https://portdotacdotuk-my.sharepoint.com/:w:/g/personal/mani_ghahremani_port_ac_uk/IQC9nZoNwb2jT40MnFQPZWVvAVdTK2PGBmZ8jPff30RRyPc) for the full ECF rules.
-
-## Submission and demonstrations
-
-Submit the link to your public forked repository on Moodle before the first demo. You are not submitting a zip file or a copy of the source code. Test that your repository is public by opening its URL in a private/incognito browser window.
-
-Before a demo, check that the app runs from your clone:
-
-```bash
-flutter pub get
-flutter devices
-flutter run -d DEVICE_ID
-```
-
-Replace `DEVICE_ID` with the ID of the Android device you are using. If it is the only connected device, `flutter run` selects it automatically.
-
-## Help with coursework
-
-If you have questions or encounter issues, use the [Discord guide](https://portdotacdotuk-my.sharepoint.com/:p:/g/personal/mani_ghahremani_port_ac_uk/IQCMJP6IiR_bQoYUMdXJSRDYAWnajEALZYEXFZyrJkHS1QU) to find the dedicated Discord channel and ask for help. Before posting, check existing posts to see whether your question has already been answered. You can also attend your timetabled practical sessions for face-to-face support from teaching staff.
+- The documented runtime target is Android.
+- Checkout records bookings locally; it does not process payments or reserve seats with an external cinema service.
+- Bookings and preferences are stored on the device, with no account synchronisation.
+- Clearing application data or uninstalling the app removes its local data.
+- Ticket details are stored as a booking summary rather than separate booking-item records.
